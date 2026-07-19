@@ -1,0 +1,71 @@
+import os
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def create_visualizations(df, corr_matrix, output_dir='charts'):
+    """Generates and saves visual analysis plots."""
+    os.makedirs(output_dir, exist_ok=True)
+    sns.set_theme(style="whitegrid", palette="muted")
+    
+    # 1. Histogram (Sales Distribution - Log Scale for visibility if skewness is high)
+    plt.figure(figsize=(8, 5))
+    sns.histplot(df['Sales'], bins=30, kde=True, color='#2b5c8f')
+    plt.title('Distribution of Sales', fontsize=14, pad=15)
+    plt.xlabel('Sales ($)', fontsize=12)
+    plt.ylabel('Count', fontsize=12)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'sales_distribution.png'), dpi=150)
+    plt.close()
+    
+    # 2. Bar Chart (Sales by Category)
+    plt.figure(figsize=(8, 5))
+    cat_sales = df.groupby('Category')['Sales'].sum().reset_index()
+    sns.barplot(data=cat_sales, x='Category', y='Sales', hue='Category', legend=False, palette='viridis')
+    plt.title('Total Sales by Category', fontsize=14, pad=15)
+    plt.xlabel('Category', fontsize=12)
+    plt.ylabel('Total Sales ($)', fontsize=12)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'sales_by_category.png'), dpi=150)
+    plt.close()
+    
+    # 3. Line Chart (Monthly Sales Trend)
+    plt.figure(figsize=(10, 5))
+    monthly_trend = df.groupby(df['Order Date'].dt.to_period('M'))['Sales'].sum().reset_index()
+    monthly_trend['Order Date'] = monthly_trend['Order Date'].dt.to_timestamp()
+    sns.lineplot(data=monthly_trend, x='Order Date', y='Sales', color='#d95f02', marker='o', linewidth=2.5)
+    plt.title('Monthly Sales Trend', fontsize=14, pad=15)
+    plt.xlabel('Order Date', fontsize=12)
+    plt.ylabel('Total Sales ($)', fontsize=12)
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'monthly_sales_trend.png'), dpi=150)
+    plt.close()
+    
+    # 4. Box Plot (Sales by Region)
+    plt.figure(figsize=(8, 5))
+    sns.boxplot(data=df, x='Region', y='Sales', hue='Region', palette='Set2')
+    plt.yscale('log')  # Log scale for boxplot since sales values can span multiple orders of magnitude
+    plt.title('Sales Distribution by Region (Log Scale)', fontsize=14, pad=15)
+    plt.xlabel('Region', fontsize=12)
+    plt.ylabel('Sales ($) [Log Scale]', fontsize=12)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'sales_by_region_box.png'), dpi=150)
+    plt.close()
+    
+    # 5. Scatter Plot (Sales vs Profit)
+    plt.figure(figsize=(8, 5))
+    sns.scatterplot(data=df, x='Sales', y='Profit', hue='Discount', palette='coolwarm', alpha=0.8)
+    plt.title('Sales vs Profit by Discount', fontsize=14, pad=15)
+    plt.xlabel('Sales ($)', fontsize=12)
+    plt.ylabel('Profit ($)', fontsize=12)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'sales_vs_profit_scatter.png'), dpi=150)
+    plt.close()
+    
+    # 6. Heatmap (Correlation Analysis)
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(corr_matrix, annot=True, cmap='coolwarm', fmt=".2f", linewidths=0.5)
+    plt.title('Feature Correlation Matrix', fontsize=14, pad=15)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'correlation_heatmap.png'), dpi=150)
+    plt.close()

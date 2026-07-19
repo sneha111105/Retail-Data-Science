@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+data/superstore_sales.csv
+models/*.pkl
+charts/*.png
+reports/Business_Report.md
+.idea/
+.vscode/
